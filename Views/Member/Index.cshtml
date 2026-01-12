@@ -1,0 +1,149 @@
+@model List<LibraryManagementSystem.Models.Member>
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Library Members";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (!(await AuthorizationService.AuthorizeAsync(User, "Member.Read")).Succeeded)
+{
+    <div class="container py-5">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-eye-slash me-2"></i>
+            <strong>Access Restricted!</strong> You do not have permission to view members.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid py-5" style="min-height: calc(100vh - 200px);">
+        <div class="hero-section shadow-sm mb-5 p-4 rounded">
+            <h1 class="page-title mb-3"><i class="fa-solid fa-users me-2"></i> @ViewBag.Title</h1>
+            <p class="lead text-muted">Manage all library members. Active members can borrow books, inactive cannot.</p>
+        </div>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-4 fade-in" role="alert">
+                <i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4 fade-in" role="alert">
+                <i class="fa-solid fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Search and Add Section -->
+        <div class="card p-4 mb-5 shadow-sm border-0 bg-light-subtle">
+            <h4 class="card-title mb-4 text-secondary"><i class="fa-solid fa-filter me-2"></i> Search & Add Members</h4>
+            
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6 col-lg-5">
+                    <label for="searchNameInput" class="form-label fw-bold">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Search by Name or Email
+                    </label>
+                    <input type="text" id="searchNameInput" class="form-control form-control-lg search-input" 
+                           placeholder="Type to search members..." autocomplete="off">
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label fw-bold">
+                        <i class="fa-solid fa-filter me-1"></i> Filter by Status
+                    </label>
+                    <select id="statusFilter" class="form-select form-select-lg">
+                        <option value="all">All Members</option>
+                        <option value="active">Active Only</option>
+                        <option value="inactive">Inactive Only</option>
+                    </select>
+                </div>
+                
+                @if ((await AuthorizationService.AuthorizeAsync(User, "Member.Write")).Succeeded)
+                {
+                    <div class="col-md-3 text-end">
+                        <a asp-controller="Member" asp-action="Add" class="btn btn-primary btn-lg shadow-sm w-100">
+                            <i class="fa-solid fa-user-plus me-2"></i> Add New Member
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Members Grid -->
+        <div id="memberList" class="mb-5">
+            <partial name="_MemberTable" model="Model" />
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Filter members by search input
+            $('#searchNameInput').on('keyup', function() {
+                var searchText = $(this).val().toLowerCase();
+                var statusFilter = $('#statusFilter').val();
+                
+                filterMembers(searchText, statusFilter);
+            });
+            
+            // Filter members by status
+            $('#statusFilter').on('change', function() {
+                var searchText = $('#searchNameInput').val().toLowerCase();
+                var statusFilter = $(this).val();
+                
+                filterMembers(searchText, statusFilter);
+            });
+            
+            function filterMembers(searchText, statusFilter) {
+                $('.member-card').each(function() {
+                    var memberName = $(this).data('name').toLowerCase();
+                    var memberEmail = $(this).find('.card-subtitle').text().toLowerCase();
+                    var isActive = $(this).hasClass('border-success');
+                    var shouldShow = true;
+                    
+                    // Search filter
+                    if (searchText) {
+                        shouldShow = memberName.includes(searchText) || memberEmail.includes(searchText);
+                    }
+                    
+                    // Status filter
+                    if (statusFilter === 'active' && !isActive) {
+                        shouldShow = false;
+                    } else if (statusFilter === 'inactive' && isActive) {
+                        shouldShow = false;
+                    }
+                    
+                    // Show/hide card
+                    if (shouldShow) {
+                        $(this).parent().show();
+                    } else {
+                        $(this).parent().hide();
+                    }
+                });
+                
+                // Show message if no results
+                var visibleCards = $('.member-card:visible').length;
+                if (visibleCards === 0) {
+                    $('#noResultsMessage').remove();
+                    $('#memberList').append(`
+                        <div class="col-12" id="noResultsMessage">
+                            <div class="alert alert-info text-center py-4">
+                                <i class="fa-solid fa-search-minus me-2"></i> No members found matching your search criteria.
+                            </div>
+                        </div>
+                    `);
+                } else {
+                    $('#noResultsMessage').remove();
+                }
+            }
+        });
+    </script>
+}

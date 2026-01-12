@@ -1,0 +1,73 @@
+@model List<LibraryManagementSystem.Models.Book>
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Library Book Inventory";
+}
+
+<div class="container-fluid fade-in">
+    <h1 class="page-title"><i class="fa-solid fa-book-open-reader me-2"></i> @ViewBag.Title</h1>
+    <p class="lead text-muted">Manage the entire book catalog and use the filters below for instant searching.</p>
+    
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show fade-in" role="alert">
+            <i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show fade-in" role="alert">
+            <i class="fa-solid fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card p-4 mb-4 shadow-sm border-0 bg-light-subtle">
+        <h4 class="card-title mb-3 text-secondary"><i class="fa-solid fa-filter me-2"></i> Quick Filters</h4>
+        
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="searchInput" class="form-label fw-bold">Title Search</label>
+                <input type="text" id="searchInput" class="form-control search-input" placeholder="Title keywords..." autocomplete="off">
+            </div>
+
+            <div class="col-md-3">
+                <label for="authorSearchInput" class="form-label fw-bold">Author Search</label>
+                <input type="text" id="authorSearchInput" class="form-control search-input" placeholder="Author name..." autocomplete="off">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="categorySearchInput" class="form-label fw-bold">Category Filter</label>
+                <select id="categorySearchInput" class="form-select search-input">
+                    <option value="">-- All Categories --</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Science">Science</option>
+                    <option value="History">History</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Biography">Biography</option>
+                    <option value="Others">Other</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3 text-end">
+                @if ((await AuthorizationService.AuthorizeAsync(User, "Book.Write")).Succeeded)
+                {
+                    <a asp-controller="Book" asp-action="Add" class="btn btn-primary shadow-sm w-100">
+                        <i class="fa-solid fa-plus me-2"></i> Add New Book
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="row" id="bookList">
+        <partial name="_BookTable" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/site.js"></script>
+}

@@ -1,0 +1,146 @@
+@model LibraryManagementSystem.Models.Member
+@{
+    ViewBag.Title = "Edit My Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5 pt-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fa-solid fa-user-edit me-2"></i> Edit My Profile</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Instructions -->
+                    @if (string.IsNullOrWhiteSpace(Model.Phone) || string.IsNullOrWhiteSpace(Model.Address))
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fa-solid fa-info-circle me-2"></i>
+                            Please complete your profile by providing your phone number and address.
+                        </div>
+                    }
+                    
+                    <form asp-action="EditMyProfile" method="post">
+                        <input type="hidden" asp-for="MemberId" />
+                        <input type="hidden" asp-for="UserId" />
+                        <input type="hidden" asp-for="MembershipDate" />
+                        <input type="hidden" asp-for="IsActive" />
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="FullName" class="form-label fw-bold">
+                                        <i class="fa-solid fa-user me-1"></i> Full Name *
+                                    </label>
+                                    <input asp-for="FullName" class="form-control form-control-lg" required 
+                                           placeholder="Enter your full name" />
+                                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Email" class="form-label fw-bold">
+                                        <i class="fa-solid fa-envelope me-1"></i> Email *
+                                    </label>
+                                    <input asp-for="Email" class="form-control form-control-lg" type="email" required 
+                                           placeholder="Enter your email address" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Phone" class="form-label fw-bold">
+                                        <i class="fa-solid fa-phone me-1"></i> Phone Number *
+                                    </label>
+                                    <input asp-for="Phone" class="form-control form-control-lg" required 
+                                           placeholder="Enter your phone number" />
+                                    <div class="form-text">Required for library notifications</div>
+                                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Address" class="form-label fw-bold">
+                                        <i class="fa-solid fa-location-dot me-1"></i> Address *
+                                    </label>
+                                    <input asp-for="Address" class="form-control form-control-lg" required 
+                                           placeholder="Enter your full address" />
+                                    <div class="form-text">Required for library communications</div>
+                                    <span asp-validation-for="Address" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Read-only information -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fa-solid fa-info-circle me-1"></i> Account Information
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Membership Date:</small>
+                                        <p class="mb-0">@Model.MembershipDate.ToString("MMMM dd, yyyy")</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Status:</small>
+                                        <p class="mb-0">
+                                            <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                                                @(Model.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a asp-action="MyProfile" class="btn btn-outline-secondary btn-lg">
+                                <i class="fa-solid fa-arrow-left me-2"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fa-solid fa-floppy-disk me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        $(document).ready(function() {
+            // Add focus styling to form inputs
+            $('.form-control').focus(function() {
+                $(this).parent().addClass('input-focused');
+            }).blur(function() {
+                $(this).parent().removeClass('input-focused');
+            });
+        });
+    </script>
+    
+    <style>
+        .input-focused label {
+            color: #0d6efd;
+            font-weight: bold;
+        }
+        
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        
+        .form-control-lg {
+            padding: 0.75rem 1rem;
+            font-size: 1.1rem;
+        }
+    </style>
+}

@@ -1,0 +1,150 @@
+@model LibraryManagementSystem.Models.Member
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "My Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    var memberExists = Model != null;
+}
+
+<div class="container mt-5 pt-3">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (!memberExists)
+            {
+                <div class="card shadow-lg">
+                    <div class="card-header bg-warning text-white">
+                        <h3 class="mb-0"><i class="fa-solid fa-user-slash me-2"></i> Profile Not Found</h3>
+                    </div>
+                    <div class="card-body text-center py-5">
+                        <i class="fa-solid fa-user-xmark fa-4x text-warning mb-4"></i>
+                        <h4>Member Profile Not Found</h4>
+                        <p class="lead">Your member profile could not be found in the system.</p>
+                        <div class="mt-4">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                                <i class="fa-solid fa-home me-2"></i> Return to Home
+                            </a>
+                            <a asp-area="Identity" asp-page="/Account/Logout" class="btn btn-outline-secondary ms-2">
+                                <i class="fa-solid fa-right-from-bracket me-2"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card shadow-lg">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0"><i class="fa-solid fa-user me-2"></i> My Profile</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- Profile Information -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <strong>Full Name:</strong>
+                                    <p class="form-control-static">@Model.FullName</p>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Email:</strong>
+                                    <p class="form-control-static">@Model.Email</p>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Phone:</strong>
+                                    @if (string.IsNullOrWhiteSpace(Model.Phone))
+                                    {
+                                        <p class="text-warning">
+                                            <i class="fa-solid fa-exclamation-triangle me-1"></i> Not set
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="form-control-static">@Model.Phone</p>
+                                    }
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <strong>Address:</strong>
+                                    @if (string.IsNullOrWhiteSpace(Model.Address))
+                                    {
+                                        <p class="text-warning">
+                                            <i class="fa-solid fa-exclamation-triangle me-1"></i> Not set
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        <p class="form-control-static">@Model.Address</p>
+                                    }
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Status:</strong> 
+                                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger") fs-6">
+                                        @(Model.IsActive ? "Active" : "Inactive")
+                                    </span>
+                                </div>
+                                <div class="mb-3">
+                                    <strong>Membership Date:</strong>
+                                    <p class="form-control-static">@Model.MembershipDate.ToString("MMMM dd, yyyy")</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="border-top pt-4">
+                            <div class="d-flex flex-wrap gap-3">
+                                <!-- Edit My Profile Button -->
+                                <a asp-action="EditMyProfile" class="btn btn-primary btn-lg">
+                                    <i class="fa-solid fa-user-pen me-2"></i> Edit My Profile
+                                </a>
+                                
+                                <!-- Quick Actions for Members -->
+                                <a asp-controller="Book" asp-action="Available" class="btn btn-success btn-lg">
+                                    <i class="fa-solid fa-book-open me-2"></i> Browse Books
+                                </a>
+                                
+                                <a asp-controller="IssueRecord" asp-action="MyRecords" class="btn btn-info btn-lg">
+                                    <i class="fa-solid fa-history me-2"></i> My Issue History
+                                </a>
+                                
+                                <!-- Back to Home -->
+                                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary btn-lg">
+                                    <i class="fa-solid fa-home me-2"></i> Back to Home
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control-static {
+        padding: 0.375rem 0;
+        margin-bottom: 0;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #212529;
+        background-color: transparent;
+        border: solid transparent;
+        border-width: 1px 0;
+    }
+    
+    .btn-lg {
+        padding: 0.75rem 1.5rem;
+        font-size: 1.1rem;
+    }
+</style>

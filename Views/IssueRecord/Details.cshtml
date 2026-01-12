@@ -1,0 +1,152 @@
+@model LibraryManagementSystem.Models.IssueRecord
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Issue Record Details";
+}
+
+@if (!(await AuthorizationService.AuthorizeAsync(User, "Issue.Read")).Succeeded)
+{
+    <div class="container py-5">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-eye-slash me-2"></i>
+            <strong>Access Restricted!</strong> You do not have permission to view issue record details.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container py-5" style="min-height: calc(100vh - 200px);">
+        <div class="hero-section shadow-sm mb-5 p-4 rounded">
+            <h1 class="page-title mb-3"><i class="fa-solid fa-file-invoice me-2"></i> Issue Record Details</h1>
+            <p class="text-muted">Complete information about book borrowing transaction.</p>
+        </div>
+
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8 col-xl-7">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-header bg-gradient-info text-white py-4">
+                        <h4 class="mb-0 fw-bold"><i class="fa-solid fa-receipt me-2"></i> Transaction #@Model.IssueId</h4>
+                    </div>
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-primary mb-3">
+                                            <i class="fa-solid fa-book me-2"></i> Book Information
+                                        </h5>
+                                        <p class="mb-2">
+                                            <small class="text-muted d-block">Title</small>
+                                            <span class="fw-bold fs-5">@Model.Book?.Title</span>
+                                        </p>
+                                        <p class="mb-2">
+                                            <small class="text-muted d-block">Author</small>
+                                            <span class="fw-bold">@Model.Book?.Author</span>
+                                        </p>
+                                        <p class="mb-0">
+                                            <small class="text-muted d-block">Category</small>
+                                            <span class="badge bg-secondary rounded-pill px-3 py-1">@Model.Book?.Category</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title text-primary mb-3">
+                                            <i class="fa-solid fa-user me-2"></i> Member Information
+                                        </h5>
+                                        <p class="mb-2">
+                                            <small class="text-muted d-block">Full Name</small>
+                                            <span class="fw-bold fs-5">@Model.Member?.FullName</span>
+                                        </p>
+                                        <p class="mb-2">
+                                            <small class="text-muted d-block">Email</small>
+                                            <span class="fw-bold">@Model.Member?.Email</span>
+                                        </p>
+                                        <p class="mb-0">
+                                            <small class="text-muted d-block">Phone</small>
+                                            <span class="fw-bold">@(string.IsNullOrEmpty(Model.Member?.Phone) ? "Not Provided" : Model.Member.Phone)</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary mb-3">
+                                    <i class="fa-solid fa-calendar-days me-2"></i> Transaction Timeline
+                                </h5>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="text-center">
+                                            <small class="text-muted d-block">Issue Date</small>
+                                            <span class="fw-bold fs-4 d-block">@Model.IssueDate.ToString("MMM dd, yyyy")</span>
+                                            <small class="text-muted">When book was borrowed</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="text-center">
+                                            <small class="text-muted d-block">Due Date</small>
+                                            <span class="fw-bold fs-4 d-block">@Model.DueDate.ToString("MMM dd, yyyy")</span>
+                                            <small class="text-muted">Expected return date</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="text-center">
+                                            <small class="text-muted d-block">Return Date</small>
+                                            @if (Model.ReturnDate.HasValue)
+                                            {
+                                                <span class="fw-bold fs-4 d-block text-success">@Model.ReturnDate.Value.ToString("MMM dd, yyyy")</span>
+                                                <small class="text-success">Successfully returned</small>
+                                            }
+                                            else
+                                            {
+                                                <span class="fw-bold fs-4 d-block text-warning">Not Returned</span>
+                                                <small class="text-warning">Still issued</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h5 class="mb-1">Transaction Status</h5>
+                                        <span class="badge bg-@(Model.Status == "Issued" ? "warning" : Model.Status == "Returned" ? "success" : "secondary") rounded-pill px-3 py-2 fs-6">
+                                            <i class="fa-solid @(Model.Status == "Issued" ? "fa-clock" : Model.Status == "Returned" ? "fa-check-circle" : "fa-circle") me-1"></i>
+                                            @Model.Status
+                                        </span>
+                                    </div>
+                                    <div class="text-end">
+                                        <small class="text-muted d-block">Transaction ID</small>
+                                        <span class="fw-bold">#@Model.IssueId</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-4 mt-4 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fa-solid fa-arrow-left me-2"></i> Back to Records
+                            </a>
+                            
+                            @if ((await AuthorizationService.AuthorizeAsync(User, "Issue.Write")).Succeeded && Model.Status == "Issued")
+                            {
+                                <a asp-action="Return" asp-route-id="@Model.IssueId" class="btn btn-warning btn-lg px-4">
+                                    <i class="fa-solid fa-rotate-left me-2"></i> Mark as Returned
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

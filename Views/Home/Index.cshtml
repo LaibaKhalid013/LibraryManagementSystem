@@ -1,0 +1,102 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using LibraryManagementSystem.Areas.Identity.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "Home";
+    var isAuthenticated = User.Identity.IsAuthenticated;
+}
+
+<section class="hero-main" style="background: url('@Url.Content("~/images/library-hero.jpg")') center/cover no-repeat;">
+    <div class="container text-center fade-in py-5">
+        <h1 class="floating">SmartLibrary</h1>
+        <p>Manage books, members, and library operations efficiently.</p>
+
+        @if (!isAuthenticated)
+        {
+            <a href="@Url.Page("/Account/Login", new { area = "Identity" })" class="btn btn-primary btn-lg me-3">Login</a>
+            <a href="@Url.Page("/Account/Register", new { area = "Identity" })" class="btn btn-outline-light btn-lg">Register</a>
+        }
+        else
+        {
+            @if (User.HasClaim("Permission", "Dashboard.Admin"))
+            {
+                <a href="@Url.Action("Index", "AdminDashboard")" class="btn btn-primary btn-lg me-3">Admin Dashboard</a>
+            }
+            else if (User.HasClaim("Permission", "Dashboard.View"))
+            {
+                <a href="@Url.Action("Index", "LibrarianDashboard")" class="btn btn-primary btn-lg me-3">Dashboard</a>
+            }
+            else
+            {
+                @* Member buttons *@
+                @if (User.HasClaim("Permission", "Book.Read"))
+                {
+                    <a href="@Url.Action("Index", "Book")" class="btn btn-primary btn-lg me-3">Books</a>
+                }
+                @if (User.HasClaim("Permission", "Member.Read"))
+                {
+                    <a href="@Url.Action("MyProfile", "Member")" class="btn btn-outline-light btn-lg me-3">My Profile</a>
+                }
+                @if (User.HasClaim("Permission", "Issue.Read"))
+                {
+                    <a href="@Url.Action("Index", "IssueRecord")" class="btn btn-outline-light btn-lg">My Issue Records</a>
+                }
+            }
+        }
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="container my-5">
+    <h2 class="page-title text-center mb-5 fade-in">Why SmartLibrary?</h2>
+    <div class="row g-4">
+        <div class="col-md-4"><div class="card text-center hover-scale fade-in"><i class="fas fa-book fa-3x mb-3 text-primary"></i><h4>Vast Collection</h4><p>Access and manage thousands of books easily.</p></div></div>
+        <div class="col-md-4"><div class="card text-center hover-scale fade-in"><i class="fas fa-users fa-3x mb-3 text-success"></i><h4>Member Management</h4><p>Keep track of members and their activities efficiently.</p></div></div>
+        <div class="col-md-4"><div class="card text-center hover-scale fade-in"><i class="fas fa-calendar-check fa-3x mb-3 text-warning"></i><h4>Easy Issue Tracking</h4><p>Monitor issued books, due dates, and overdue records effortlessly.</p></div></div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="container my-5">
+    <div class="row align-items-center g-5">
+        <div class="col-md-6 fade-in slide-in-left">
+            <h2>About SmartLibrary</h2>
+            <p>Streamline library operations. Track books, members, and issue records in one seamless platform.</p>
+            <div class="row mt-3">
+                <div class="col-6 mb-3"><div class="card p-3 hover-scale"><i class="fas fa-laptop-code fa-2x mb-2 text-primary"></i><strong>Easy Interface</strong><p class="mb-0">Intuitive design for everyone.</p></div></div>
+                <div class="col-6 mb-3"><div class="card p-3 hover-scale"><i class="fas fa-search fa-2x mb-2 text-success"></i><strong>Fast Tracking</strong><p class="mb-0">Find books and members quickly.</p></div></div>
+                <div class="col-6 mb-3"><div class="card p-3 hover-scale"><i class="fas fa-user-shield fa-2x mb-2 text-warning"></i><strong>Role-Based Access</strong><p class="mb-0">Admin, Librarian, and Member roles.</p></div></div>
+                <div class="col-6 mb-3"><div class="card p-3 hover-scale"><i class="fas fa-chart-line fa-2x mb-2 text-secondary"></i><strong>Reports & Stats</strong><p class="mb-0">Visualize library activity easily.</p></div></div>
+            </div>
+        </div>
+        <div class="col-md-6 fade-in slide-in-right">
+            <img src="@Url.Content("~/images/library-about.jpg")" class="img-fluid rounded-4 shadow-lg floating" alt="Library Image">
+        </div>
+    </div>
+</section>
+
+<!-- CTA (Guests only) -->
+@if (!isAuthenticated)
+{
+    <section class="container my-5 text-center fade-in">
+        <div class="hero-section p-5">
+            <h2>Ready to Manage Your Library?</h2>
+            <p>Create an account or login to experience seamless library management.</p>
+            <a href="@Url.Page("/Account/Register", new { area = "Identity" })" class="btn btn-primary btn-lg me-3">Register</a>
+            <a href="@Url.Page("/Account/Login", new { area = "Identity" })" class="btn btn-outline-light btn-lg">Login</a>
+        </div>
+    </section>
+}
+
+<!-- TESTIMONIALS -->
+<section class="container my-5 fade-in">
+    <h2 class="page-title text-center mb-5">What Our Users Say</h2>
+    <div class="row g-4">
+        <div class="col-md-4"><div class="card p-4 text-center hover-scale"><p>"SmartLibrary has simplified our library management completely!"</p><strong>- Alice, Librarian</strong></div></div>
+        <div class="col-md-4"><div class="card p-4 text-center hover-scale"><p>"Easy to use and powerful, perfect for keeping track of books."</p><strong>- Bob, Admin</strong></div></div>
+        <div class="col-md-4"><div class="card p-4 text-center hover-scale"><p>"I can check issued books and due dates quickly, very helpful!"</p><strong>- Charlie, Member</strong></div></div>
+    </div>
+</section>

@@ -1,0 +1,278 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using LibraryManagementSystem.Areas.Identity.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    Layout = null;
+    var isAuthenticated = SignInManager.IsSignedIn(User);
+    var userName = isAuthenticated ? User.Identity?.Name ?? "User" : "Guest";
+    
+    // SIMPLE CHECK: Use claims, NOT roles
+    var hasMemberProfile = User.HasClaim("Permission", "Member.Profile");
+    var hasBookRead = User.HasClaim("Permission", "Book.Read");
+    var hasIssueRead = User.HasClaim("Permission", "Issue.Read");
+    var hasDashboardAdmin = User.HasClaim("Permission", "Dashboard.Admin");
+    var hasDashboardView = User.HasClaim("Permission", "Dashboard.View");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - SmartLibrary</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Bootstrap & AOS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet" />
+
+    <!-- Custom CSS -->
+    <link href="~/css/smartlibrary.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column min-vh-100" data-authenticated="@(SignInManager.IsSignedIn(User).ToString().ToLower())">
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top shadow-sm">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold d-flex align-items-center" asp-controller="Home" asp-action="Index">
+                <i class="fa-solid fa-book-open-reader me-2 text-info"></i> SmartLibrary
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNavContent">
+                @if (isAuthenticated)
+                {
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+                        <!-- DASHBOARDS -->
+                        @if (hasDashboardAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="AdminDashboard" asp-action="Index">
+                                    <i class="fa-solid fa-chart-line me-1"></i> Admin Dashboard
+                                </a>
+                            </li>
+                        }
+                        else if (hasDashboardView)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="LibrarianDashboard" asp-action="Index">
+                                    <i class="fa-solid fa-chart-line me-1"></i> Dashboard
+                                </a>
+                            </li>
+                        }
+
+                        <!-- BOOKS - Show if user has Book.Read claim -->
+                        @if (hasBookRead)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="fa-solid fa-book me-1"></i> Books
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Book" asp-action="Index">
+                                            <i class="fa-solid fa-list-ul me-2"></i> Book List
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Book" asp-action="Available">
+                                            <i class="fa-solid fa-book-open me-2"></i> Available Books
+                                        </a>
+                                    </li>
+                                    @if (User.HasClaim("Permission", "Book.Write"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Book" asp-action="Add">
+                                                <i class="fa-solid fa-plus me-2"></i> Add Book
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                        <!-- MEMBERS - Show if user has Member-related claims -->
+                        @if (hasMemberProfile || User.HasClaim("Permission", "Member.Read"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="fa-solid fa-users me-1"></i> Members
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <!-- Member List (for those with Member.Read claim) -->
+                                    @if (User.HasClaim("Permission", "Member.Read"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Member" asp-action="Index">
+                                                <i class="fa-solid fa-list-ul me-2"></i> Member List
+                                            </a>
+                                        </li>
+                                    }
+                                    
+                                    <!-- Add Member (for those with Member.Write claim) -->
+                                    @if (User.HasClaim("Permission", "Member.Write"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Member" asp-action="Add">
+                                                <i class="fa-solid fa-plus me-2"></i> Add Member
+                                            </a>
+                                        </li>
+                                    }
+                                    
+                                    <!-- My Profile (for those with Member.Profile claim) -->
+                                    @if (hasMemberProfile)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Member" asp-action="MyProfile">
+                                                <i class="fa-solid fa-user me-2"></i> My Profile
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                        <!-- ISSUE RECORDS - Show if user has Issue.Read claim -->
+                        @if (hasIssueRead)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="fa-solid fa-book-bookmark me-1"></i> Issue Records
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <!-- All Records (for those who can write issues - admins/librarians) -->
+                                    @if (User.HasClaim("Permission", "Issue.Write"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="IssueRecord" asp-action="Index">
+                                                <i class="fa-solid fa-list-ul me-2"></i> All Records
+                                            </a>
+                                        </li>
+                                    }
+                                    
+                                    <!-- Issue Book (for those with Issue.Write claim) -->
+                                    @if (User.HasClaim("Permission", "Issue.Write"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="IssueRecord" asp-action="Issue">
+                                                <i class="fa-solid fa-plus me-2"></i> Issue Book
+                                            </a>
+                                        </li>
+                                    }
+                                    
+                                    <!-- My Records (for those with Member.Profile claim - regular members) -->
+                                    @if (hasMemberProfile)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="IssueRecord" asp-action="MyRecords">
+                                                <i class="fa-solid fa-book-reader me-2"></i> My Records
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+
+                    <!-- Welcome & logout -->
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                <i class="fa-solid fa-user me-1"></i> @userName
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                                <!-- Quick Profile Link for Members -->
+                                @if (hasMemberProfile)
+                                {
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="Member" asp-action="MyProfile">
+                                            <i class="fa-solid fa-user me-2"></i> My Profile
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-controller="IssueRecord" asp-action="MyRecords">
+                                            <i class="fa-solid fa-book-open me-2"></i> My Issue Records
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
+                                else if (hasDashboardAdmin || hasDashboardView)
+                                {
+                                    <li class="dropdown-header text-info">
+                                        <i class="fa-solid fa-user-shield me-2"></i> Administrator
+                                    </li>
+                                }
+                                
+                                <!-- Logout -->
+                                <li>
+                                    <form class="dropdown-item" asp-area="Identity" asp-page="/Account/Logout" method="post">
+                                        <button type="submit" class="btn btn-link text-light p-0 w-100 text-start">
+                                            <i class="fa-solid fa-right-from-bracket me-2"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                }
+                else
+                {
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Account/Login" asp-area="Identity">
+                                <i class="fa-solid fa-sign-in-alt me-1"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-page="/Account/Register" asp-area="Identity">
+                                <i class="fa-solid fa-user-plus me-1"></i> Register
+                            </a>
+                        </li>
+                    </ul>
+                }
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="flex-fill pt-5 mt-4">
+    <div class="container-fluid px-0">
+        @RenderBody()
+    </div>
+</main>
+
+<footer class="footer mt-auto py-3 bg-dark text-light">
+    <div class="container text-center">
+        <span>© @DateTime.Now.Year SmartLibrary — All Rights Reserved</span>
+    </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="~/js/site.js"></script>
+<script>
+    AOS.init({ duration: 1000, once: true });
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+<!-- Add SignalR JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script src="~/js/signalr-notifications.js"></script>
+
+<!-- Toast Container for notifications -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1055;">
+    <!-- Toast notifications will be inserted here dynamically -->
+</div>
+</body>
+</html>

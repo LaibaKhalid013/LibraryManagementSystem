@@ -1,0 +1,176 @@
+@model LibraryManagementSystem.Models.Member
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Member Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@if (!(await AuthorizationService.AuthorizeAsync(User, "Member.Read")).Succeeded)
+{
+    <div class="container py-5">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-eye-slash me-2"></i>
+            <strong>Access Restricted!</strong> You do not have permission to view member details.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container py-5" style="min-height: calc(100vh - 200px);">
+        <div class="hero-section shadow-sm mb-5 p-4 rounded">
+            <h1 class="page-title mb-3"><i class="fa-solid fa-user-circle me-2"></i> Member Details</h1>
+            <p class="text-muted">Complete information about library member.</p>
+        </div>
+
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-header bg-gradient-info text-white py-4">
+                        <h4 class="mb-0 fw-bold"><i class="fa-solid fa-id-card-clip me-2"></i> Member Profile</h4>
+                    </div>
+                    <div class="card-body p-4 p-lg-5">
+                        <div class="row align-items-center mb-4">
+                            <div class="col-auto">
+                                <div class="avatar-circle bg-primary text-white display-4 fw-bold">
+                                    @Model.FullName.Substring(0, 1).ToUpper()
+                                </div>
+                            </div>
+                            <div class="col">
+                                <h2 class="fw-bold mb-1">@Model.FullName</h2>
+                                <p class="text-muted mb-0">
+                                    <i class="fa-solid fa-envelope me-1"></i> @Model.Email
+                                </p>
+                            </div>
+                            <div class="col-auto">
+                                <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger") fs-6 px-3 py-2 rounded-pill">
+                                    <i class="fa-solid @(Model.IsActive ? "fa-user-check" : "fa-user-slash") me-1"></i>
+                                    @(Model.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="member-details-grid mb-4">
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fa-solid fa-phone text-primary"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Phone Number</small>
+                                    <span class="fw-bold fs-5">@(string.IsNullOrEmpty(Model.Phone) ? "Not Provided" : Model.Phone)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fa-solid fa-location-dot text-primary"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Address</small>
+                                    <span class="fw-bold fs-5">@(string.IsNullOrEmpty(Model.Address) ? "Not Provided" : Model.Address)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fa-solid fa-calendar-star text-primary"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Membership Date</small>
+                                    <span class="fw-bold fs-5">@Model.MembershipDate.ToString("MMMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fa-solid fa-hashtag text-primary"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Member ID</small>
+                                    <span class="fw-bold fs-5">@Model.MemberId</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-light border-0 mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title mb-3">
+                                    <i class="fa-solid fa-clock-rotate-left me-2"></i> Membership Duration
+                                </h5>
+                                @{
+                                    var membershipDuration = DateTime.Now - Model.MembershipDate;
+                                    var years = membershipDuration.Days / 365;
+                                    var months = (membershipDuration.Days % 365) / 30;
+                                    var days = membershipDuration.Days % 30;
+                                }
+                                <p class="mb-0">
+                                    Member for: <strong>@years years, @months months, @days days</strong>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-4 mt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fa-solid fa-arrow-left me-2"></i> Back to Members
+                            </a>
+                            
+                            @if ((await AuthorizationService.AuthorizeAsync(User, "Member.Write")).Succeeded)
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model.MemberId" class="btn btn-warning btn-lg px-4">
+                                    <i class="fa-solid fa-edit me-2"></i> Edit Profile
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+    
+    .member-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .detail-item {
+        background: white;
+        border-radius: 12px;
+        padding: 1.25rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .detail-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    
+    .detail-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+</style>

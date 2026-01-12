@@ -1,0 +1,126 @@
+@model LibraryManagementSystem.ViewModels.LibrarianDashboardViewModel
+@{
+    ViewBag.Title = "Librarian Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Librarian Dashboard</h1>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Books</h5>
+                    <p class="card-text fs-3">@Model.TotalBooks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Available Books</h5>
+                    <p class="card-text fs-3">@Model.AvailableBooks</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Issued Books</h5>
+                    <p class="card-text fs-3">@Model.IssuedBooks</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total Members</h5>
+                    <p class="card-text fs-3">@Model.TotalMembers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Active Members</h5>
+                    <p class="card-text fs-3">@Model.ActiveMembers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Tables -->
+    <div class="row">
+        <div class="col-md-4">
+            <h4>Recent Books</h4>
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Available</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var book in Model.RecentBooks)
+                    {
+                        <tr>
+                            <td>@book.Title</td>
+                            <td>@book.Author</td>
+                            <td>@book.AvailableCopies</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <h4>Recent Members</h4>
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model.RecentMembers)
+                    {
+                        <tr>
+                            <td>@member.FullName</td>
+                            <td>@member.Email</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="col-md-4">
+            <h4>Currently Issued Books</h4>
+            <table class="table table-striped table-bordered">
+                <thead>
+                    <tr>
+                        <th>Book</th>
+                        <th>Member</th>
+                        <th>Issue Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var issue in Model.CurrentIssues)
+                    {
+                        <tr>
+                            <td>@issue.BookId</td>
+                            <td>@issue.MemberId</td>
+                            <td>@issue.IssueDate.ToShortDateString()</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

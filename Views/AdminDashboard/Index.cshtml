@@ -1,0 +1,359 @@
+@model LibraryManagementSystem.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-5" style="min-height: calc(100vh - 200px);">
+    <!-- Header with better styling -->
+    <div class="hero-section shadow-sm mb-5 p-4 rounded">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title mb-2"><i class="fa-solid fa-chart-line me-2"></i>Admin Dashboard</h1>
+                <p class="text-muted mb-0">Complete library management overview</p>
+            </div>
+            <div class="text-end">
+                <div class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-2 rounded-pill">
+                    <i class="fa-solid fa-calendar-day me-1"></i> @DateTime.Now.ToString("MMMM dd, yyyy")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards with better visual design -->
+    <div class="row g-4 mb-5">
+        <!-- Total Books -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-book me-2"></i>Total Books</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-primary">@Model.TotalBooks</h2>
+                        </div>
+                        <div class="icon-circle bg-primary">
+                            <i class="fa-solid fa-book"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Available Books -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-book-open me-2"></i>Available Books</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-success">@Model.AvailableBooks</h2>
+                        </div>
+                        <div class="icon-circle bg-success">
+                            <i class="fa-solid fa-book-open"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Issued Books -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-book-bookmark me-2"></i>Issued Books</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-warning">@Model.IssuedBooks</h2>
+                        </div>
+                        <div class="icon-circle bg-warning">
+                            <i class="fa-solid fa-book-bookmark"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Overdue Records -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-exclamation-circle me-2"></i>Overdue Records</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-danger">@Model.OverdueRecords</h2>
+                        </div>
+                        <div class="icon-circle bg-danger">
+                            <i class="fa-solid fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Members Cards -->
+    <div class="row g-4 mb-5">
+        <!-- Total Members -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-users me-2"></i>Total Members</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-info">@Model.TotalMembers</h2>
+                        </div>
+                        <div class="icon-circle bg-info">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Active Members -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-user-check me-2"></i>Active Members</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-success">@Model.ActiveMembers</h2>
+                        </div>
+                        <div class="icon-circle bg-success">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inactive Members -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg h-100 hover-card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="text-muted mb-2"><i class="fa-solid fa-user-slash me-2"></i>Inactive Members</h6>
+                            <h2 class="fw-bold mb-0 display-5 text-secondary">@Model.InactiveMembers</h2>
+                        </div>
+                        <div class="icon-circle bg-secondary">
+                            <i class="fa-solid fa-user-slash"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="row">
+        <!-- Recent Books -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-lg h-100">
+                <div class="card-header bg-gradient-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="fa-solid fa-book me-2"></i>Recent Books</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Title</th>
+                                    <th>Author</th>
+                                    <th class="text-end pe-4">Available</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var book in Model.RecentBooks)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-truncate" style="max-width: 150px;">@book.Title</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-muted small">@book.Author</div>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <span class="badge @(book.AvailableCopies > 0 ? "bg-success" : "bg-danger") rounded-pill px-3 py-2">
+                                                <i class="fa-solid @(book.AvailableCopies > 0 ? "fa-check" : "fa-times") me-1"></i>
+                                                @book.AvailableCopies
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Members -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-lg h-100">
+                <div class="card-header bg-gradient-success text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="fa-solid fa-users me-2"></i>Recent Members</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Name</th>
+                                    <th>Email</th>
+                                    <th class="text-end pe-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model.RecentMembers)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold">@member.FullName</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-muted small">@member.Email</div>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <span class="badge @(member.IsActive ? "bg-success" : "bg-secondary") rounded-pill px-3 py-2">
+                                                <i class="fa-solid @(member.IsActive ? "fa-user-check" : "fa-user-slash") me-1"></i>
+                                                @(member.IsActive ? "Active" : "Inactive")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Issue Records -->
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-lg h-100">
+                <div class="card-header bg-gradient-warning text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="fa-solid fa-book-bookmark me-2"></i>Recent Issue Records</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Book</th>
+                                    <th>Member</th>
+                                    <th class="text-end pe-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var issue in Model.RecentIssues)
+                                {
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold">Book #@issue.BookId</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-muted small">Member #@issue.MemberId</div>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <span class="badge @(issue.Status == "Returned" ? "bg-success" : 
+                                                              issue.Status == "Overdue" ? "bg-danger" : "bg-warning") rounded-pill px-3 py-2">
+                                                <i class="fa-solid @(issue.Status == "Returned" ? "fa-check-circle" : 
+                                                                  issue.Status == "Overdue" ? "fa-exclamation-circle" : "fa-clock") me-1"></i>
+                                                @issue.Status
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Enhanced styling only - NO data changes */
+    .hero-section {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--secondary);
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Card styling */
+    .card {
+        border-radius: 14px !important;
+        border: none;
+        transition: all 0.3s ease;
+    }
+    
+    .hover-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15) !important;
+    }
+    
+    /* Icon circles */
+    .icon-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+    
+    /* Gradient headers */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+    }
+    
+    .bg-gradient-success {
+        background: linear-gradient(135deg, #28a745, #20c997) !important;
+    }
+    
+    .bg-gradient-warning {
+        background: linear-gradient(135deg, #ffc107, #ff9800) !important;
+    }
+    
+    /* Badges */
+    .badge.rounded-pill {
+        font-weight: 500;
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    
+    /* Display numbers */
+    .display-5 {
+        font-size: 2.75rem;
+        font-weight: 800;
+        line-height: 1;
+    }
+    
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .display-5 {
+            font-size: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+        }
+        
+        .icon-circle {
+            width: 50px;
+            height: 50px;
+            font-size: 1.25rem;
+        }
+    }
+</style>

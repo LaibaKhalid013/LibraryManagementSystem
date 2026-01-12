@@ -1,0 +1,183 @@
+@model LibraryManagementSystem.Models.IssueRecord
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Issue Book";
+}
+
+@if (!(await AuthorizationService.AuthorizeAsync(User, "Issue.Write")).Succeeded)
+{
+    <div class="container py-5">
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-ban me-2"></i>
+            <strong>Access Denied!</strong> You do not have permission to issue books.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container py-5" style="min-height: calc(100vh - 200px);">
+        <div class="hero-section shadow-sm mb-5 p-4 rounded">
+            <h1 class="page-title mb-3"><i class="fa-solid fa-book-medical me-2"></i> Issue Book</h1>
+            <p class="text-muted">Issue a book from the library to a registered member.</p>
+        </div>
+
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-8 col-xl-7">
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-header bg-gradient-success text-white py-4">
+                        <h4 class="mb-0 fw-bold"><i class="fa-solid fa-hand-holding me-2"></i> New Book Issue</h4>
+                    </div>
+                    <div class="card-body p-4 p-lg-5">
+                        @if (TempData["ErrorMessage"] != null)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                                <i class="fa-solid fa-exclamation-triangle me-2"></i>
+                                @TempData["ErrorMessage"]
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        }
+
+                        <div class="alert alert-info d-flex align-items-center mb-4">
+                            <i class="fa-solid fa-circle-info fa-2x me-3 text-info"></i>
+                            <div>
+                                <h5 class="alert-heading mb-1">Important Information</h5>
+                                <p class="mb-0">Only active members can borrow books. Books with available copies will be shown.</p>
+                            </div>
+                        </div>
+                        
+                        <form asp-action="Issue" method="post" class="row g-4 needs-validation" novalidate>
+                            <div class="col-md-6">
+                                <label asp-for="BookId" class="form-label fw-bold">
+                                    <i class="fa-solid fa-book me-1 text-primary"></i> Select Book *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="fa-solid fa-book-open text-muted"></i>
+                                    </span>
+                                    <select asp-for="BookId" class="form-select form-select-lg" required>
+                                        <option value="">-- Select a Book --</option>
+                                        @foreach (var book in ViewBag.Books)
+                                        {
+                                            var available = book.AvailableCopies;
+                                            <option value="@book.BookId" data-available="@available">
+                                                @book.Title (@available available)
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-text text-muted ms-1">Books with available copies are shown</div>
+                                <span asp-validation-for="BookId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="MemberId" class="form-label fw-bold">
+                                    <i class="fa-solid fa-user me-1 text-primary"></i> Select Member *
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="fa-solid fa-user-tag text-muted"></i>
+                                    </span>
+                                    <select asp-for="MemberId" class="form-select form-select-lg" required>
+                                        <option value="">-- Select a Member --</option>
+                                        @foreach (var member in ViewBag.Members)
+                                        {
+                                            var isActive = member.IsActive;
+                                            <option value="@member.MemberId" data-active="@isActive">
+                                                @member.FullName @(isActive ? "(Active)" : "(Inactive)")
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                                <div class="form-text text-muted ms-1">Only active members can borrow books</div>
+                                <span asp-validation-for="MemberId" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card h-100 border-0 shadow-sm bg-light">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-3">
+                                            <i class="fa-solid fa-calendar-plus me-2 text-primary"></i> Issue Details
+                                        </h5>
+                                        <div class="mb-3">
+                                            <small class="text-muted d-block">Issue Date</small>
+                                            <span class="fw-bold fs-5">@DateTime.Now.ToString("MMMM dd, yyyy")</span>
+                                        </div>
+                                        <div class="mb-0">
+                                            <small class="text-muted d-block">Due Date (14 days)</small>
+                                            <span class="fw-bold fs-5 text-primary">@DateTime.Now.AddDays(14).ToString("MMMM dd, yyyy")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-3">
+                                            <i class="fa-solid fa-clipboard-check me-2 text-primary"></i> Validation Rules
+                                        </h5>
+                                        <ul class="list-unstyled small mb-0">
+                                            <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i> Book must have available copies</li>
+                                            <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i> Member must be active</li>
+                                            <li class="mb-2"><i class="fa-solid fa-check-circle text-success me-2"></i> Default loan period: 14 days</li>
+                                            <li class="mb-0"><i class="fa-solid fa-check-circle text-success me-2"></i> System will auto-set due date</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-12 pt-4 mt-3 border-top">
+                                <div class="d-flex justify-content-between">
+                                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                        <i class="fa-solid fa-arrow-left me-2"></i> Cancel
+                                    </a>
+                                    
+                                    <button type="submit" class="btn btn-success btn-lg px-5 shadow">
+                                        <i class="fa-solid fa-hand-holding me-2"></i> Issue Book
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Form validation
+            $('form.needs-validation').on('submit', function(e) {
+                if (!this.checkValidity()) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+                $(this).addClass('was-validated');
+                
+                // Additional validation
+                var bookSelect = $('#BookId');
+                var memberSelect = $('#MemberId');
+                var bookOption = bookSelect.find('option:selected');
+                var memberOption = memberSelect.find('option:selected');
+                
+                if (bookOption.val() && bookOption.data('available') <= 0) {
+                    alert('Selected book has no available copies!');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                if (memberOption.val() && memberOption.data('active') === false) {
+                    alert('Selected member is inactive and cannot borrow books!');
+                    e.preventDefault();
+                    return false;
+                }
+                
+                return true;
+            });
+        });
+    </script>
+}

@@ -1,0 +1,114 @@
+@model LibraryManagementSystem.Models.Book
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Book Details";
+    var currentlyIssued = Model.TotalCopies - Model.AvailableCopies;
+}
+
+@if (!(await AuthorizationService.AuthorizeAsync(User, "Book.Read")).Succeeded)
+{
+    <div class="container mt-5 pt-4">
+        <div class="alert alert-warning">
+            You do not have permission to view book details.
+        </div>
+    </div>
+}
+else
+{
+    <div class="container py-5" style="min-height: calc(100vh - 200px);">
+        <div class="hero-section shadow-sm mb-4 p-4 rounded">
+            <h2 class="page-title"><i class="fa-solid fa-book me-2"></i>Book Details</h2>
+            <p class="text-muted">View complete details of this book.</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-lg border-0 rounded-3 mb-5">
+                    <div class="card-header bg-gradient-primary text-white py-3">
+                        <h4 class="mb-0"><i class="fa-solid fa-info-circle me-2"></i>@Model.Title</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        @if (currentlyIssued > 0)
+                        {
+                            <div class="alert alert-info d-flex align-items-center mb-4">
+                                <i class="fa-solid fa-bookmark fa-lg me-3"></i>
+                                <div>
+                                    <strong>@currentlyIssued copy(s)</strong> are currently issued to members.
+                                </div>
+                            </div>
+                        }
+                        
+                        <div class="book-details-list mb-4">
+                            <div class="detail-item d-flex align-items-center mb-3">
+                                <i class="fa-solid fa-font text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Title</small>
+                                    <span class="fw-bold fs-5">@Model.Title</span>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item d-flex align-items-center mb-3">
+                                <i class="fa-solid fa-user-pen text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Author</small>
+                                    <span class="fw-bold fs-5">@Model.Author</span>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item d-flex align-items-center mb-3">
+                                <i class="fa-solid fa-tag text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Category</small>
+                                    <span class="badge bg-secondary fs-6 px-3 py-2">@Model.Category</span>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="detail-item d-flex align-items-center mb-3">
+                                        <i class="fa-solid fa-copy text-primary me-3 fa-lg"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Total Copies</small>
+                                            <span class="fw-bold fs-5">@Model.TotalCopies</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-item d-flex align-items-center mb-3">
+                                        <i class="fa-solid @(Model.AvailableCopies > 0 ? "fa-check-circle text-success" : "fa-times-circle text-danger") me-3 fa-lg"></i>
+                                        <div>
+                                            <small class="text-muted d-block">Available Copies</small>
+                                            <span class="fw-bold fs-5">@Model.AvailableCopies</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="detail-item d-flex align-items-center mb-3">
+                                <i class="fa-solid fa-calendar-plus text-primary me-3 fa-lg"></i>
+                                <div>
+                                    <small class="text-muted d-block">Added Date</small>
+                                    <span class="fw-bold fs-5">@Model.AddedDate.ToString("MMMM dd, yyyy")</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fa-solid fa-arrow-left me-2"></i>Back to List
+                            </a>
+                            
+                            @if ((await AuthorizationService.AuthorizeAsync(User, "Book.Write")).Succeeded)
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model.BookId" class="btn btn-warning btn-lg px-4">
+                                    <i class="fa-solid fa-edit me-2"></i>Edit Book
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

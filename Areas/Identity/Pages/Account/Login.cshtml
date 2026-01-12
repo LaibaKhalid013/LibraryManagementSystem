@@ -1,0 +1,41 @@
+﻿@page
+@model LoginModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Login";
+}
+
+<form asp-route-returnUrl="@Model.ReturnUrl" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-4"></div>
+
+    <div class="mb-4">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <input asp-for="Input.Email" class="form-control form-control-lg" placeholder="name@example.com"/>
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="Input.Password" class="form-label"></label>
+        <input asp-for="Input.Password" class="form-control form-control-lg" placeholder="Password"/>
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+
+    <div class="form-check mb-4">
+        <input asp-for="Input.RememberMe" class="form-check-input" />
+        <label asp-for="Input.RememberMe" class="form-check-label"></label>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100 mb-3">Login</button>
+
+    <div class="text-center">
+        <a asp-page="./Register" class="text-decoration-none">Don't have an account? Register</a>
+    </div>
+
+    <div class="text-center mt-2">
+        <a asp-page="./ForgotPassword" class="text-decoration-none">Forgot your password?</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

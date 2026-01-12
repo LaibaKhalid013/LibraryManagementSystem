@@ -1,0 +1,242 @@
+@model List<LibraryManagementSystem.Models.IssueRecord>
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService AuthorizationService
+@{
+    ViewBag.Title = "Issue Records";
+}
+
+@if (!(await AuthorizationService.AuthorizeAsync(User, "Issue.Read")).Succeeded)
+{
+    <div class="container py-5">
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa-solid fa-eye-slash me-2"></i>
+            <strong>Access Restricted!</strong> You do not have permission to view issue records.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="container-fluid py-5" style="min-height: calc(100vh - 200px);">
+        <div class="hero-section shadow-sm mb-5 p-4 rounded">
+            <h1 class="page-title mb-3"><i class="fa-solid fa-book-open-reader me-2"></i> Issue Records</h1>
+            <p class="lead text-muted">Track all book borrowing transactions, returns, and current issues.</p>
+        </div>
+
+        <!-- Success/Error Messages -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show mb-5 fade-in" role="alert">
+                <i class="fa-solid fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-5 fade-in" role="alert">
+                <i class="fa-solid fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Filters and Actions -->
+        <div class="card p-4 mb-5 shadow-sm border-0 bg-light-subtle">
+            <h4 class="card-title mb-4 text-secondary"><i class="fa-solid fa-filter me-2"></i> Filters & Actions</h4>
+            
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="statusFilter" class="form-label fw-bold">Filter by Status</label>
+                    <select id="statusFilter" class="form-select form-select-lg">
+                        <option value="all">All Records</option>
+                        <option value="Issued">Issued Only</option>
+                        <option value="Returned">Returned Only</option>
+                        <option value="Overdue">Overdue Only</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="bookFilter" class="form-label fw-bold">Filter by Book</label>
+                    <input type="text" id="bookFilter" class="form-control form-control-lg" placeholder="Book title...">
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="memberFilter" class="form-label fw-bold">Filter by Member</label>
+                    <input type="text" id="memberFilter" class="form-control form-control-lg" placeholder="Member name...">
+                </div>
+                
+                @if ((await AuthorizationService.AuthorizeAsync(User, "Issue.Write")).Succeeded)
+                {
+                    <div class="col-md-3 text-end">
+                        <a asp-action="Issue" class="btn btn-primary btn-lg shadow-sm w-100">
+                            <i class="fa-solid fa-book-medical me-2"></i> Issue New Book
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Records Table -->
+        <div class="card shadow-lg border-0 mb-5">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-gradient-primary text-white">
+                            <tr>
+                                <th class="ps-4" style="width: 25%;">Book & Member</th>
+                                <th style="width: 15%;">Issue Date</th>
+                                <th style="width: 15%;">Due Date</th>
+                                <th style="width: 15%;">Return Date</th>
+                                <th style="width: 10%;">Status</th>
+                                <th class="text-end pe-4" style="width: 20%;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var record in Model)
+                            {
+                                var isOverdue = record.Status == "Issued" && DateTime.Now > record.DueDate;
+                                var statusClass = record.Status == "Issued" ? (isOverdue ? "danger" : "warning") : 
+                                                 record.Status == "Returned" ? "success" : "secondary";
+                                
+                                <tr class="hover-row">
+                                    <td class="ps-4">
+                                        <div class="fw-bold text-primary">@record.Book?.Title</div>
+                                        <div class="text-muted small">
+                                            <i class="fa-solid fa-user me-1"></i> @record.Member?.FullName
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">@record.IssueDate.ToString("MMM dd, yyyy")</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold @(isOverdue ? "text-danger" : "")">
+                                            @record.DueDate.ToString("MMM dd, yyyy")
+                                            @if (isOverdue)
+                                            {
+                                                <i class="fa-solid fa-exclamation-circle ms-1 text-danger" title="Overdue"></i>
+                                            }
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (record.ReturnDate.HasValue)
+                                        {
+                                            <span class="fw-bold text-success">@record.ReturnDate.Value.ToString("MMM dd, yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not Returned</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-@statusClass rounded-pill px-3 py-2">
+                                            <i class="fa-solid @(record.Status == "Issued" ? "fa-clock" : 
+                                                              record.Status == "Returned" ? "fa-check-circle" : 
+                                                              "fa-circle") me-1"></i>
+                                            @record.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex gap-2 justify-content-end">
+                                            <a asp-action="Details" asp-route-id="@record.IssueId" 
+                                               class="btn btn-sm btn-info btn-action" title="View Details">
+                                                <i class="fa-solid fa-eye"></i>
+                                            </a>
+                                            
+                                            @if ((await AuthorizationService.AuthorizeAsync(User, "Issue.Write")).Succeeded && record.Status == "Issued")
+                                            {
+                                                <a asp-action="Return" asp-route-id="@record.IssueId" 
+                                                   class="btn btn-sm btn-success btn-action" title="Mark as Returned">
+                                                    <i class="fa-solid fa-rotate-left"></i>
+                                                </a>
+                                            }
+                                            
+                                            @if ((await AuthorizationService.AuthorizeAsync(User, "Issue.Delete")).Succeeded)
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@record.IssueId" 
+                                                   class="btn btn-sm btn-danger btn-action" title="Delete Record">
+                                                    <i class="fa-solid fa-trash"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Filter functionality
+            function filterRecords() {
+                var statusFilter = $('#statusFilter').val().toLowerCase();
+                var bookFilter = $('#bookFilter').val().toLowerCase();
+                var memberFilter = $('#memberFilter').val().toLowerCase();
+                
+                $('tbody tr').each(function() {
+                    var status = $(this).find('.badge').text().trim().toLowerCase();
+                    var bookTitle = $(this).find('.fw-bold.text-primary').text().toLowerCase();
+                    var memberName = $(this).find('.text-muted.small').text().toLowerCase();
+                    
+                    var show = true;
+                    
+                    // Status filter
+                    if (statusFilter !== 'all' && status !== statusFilter) {
+                        show = false;
+                    }
+                    
+                    // Book filter
+                    if (bookFilter && !bookTitle.includes(bookFilter)) {
+                        show = false;
+                    }
+                    
+                    // Member filter
+                    if (memberFilter && !memberName.includes(memberFilter)) {
+                        show = false;
+                    }
+                    
+                    $(this).toggle(show);
+                });
+                
+                // Show message if no results
+                var visibleRows = $('tbody tr:visible').length;
+                if (visibleRows === 0) {
+                    if (!$('#noResultsRow').length) {
+                        $('tbody').append(`
+                            <tr id="noResultsRow">
+                                <td colspan="6" class="text-center py-5">
+                                    <div class="alert alert-info">
+                                        <i class="fa-solid fa-search-minus me-2"></i> No records found matching your filters.
+                                    </div>
+                                </td>
+                            </tr>
+                        `);
+                    }
+                } else {
+                    $('#noResultsRow').remove();
+                }
+            }
+            
+            $('#statusFilter, #bookFilter, #memberFilter').on('change keyup', filterRecords);
+            
+            // Initialize tooltips for action buttons
+            $('[title]').tooltip();
+            
+            // Button action styling
+            $('.btn-action').css({
+                'width': '38px',
+                'height': '38px',
+                'border-radius': '10px',
+                'padding': '0',
+                'display': 'inline-flex',
+                'align-items': 'center',
+                'justify-content': 'center'
+            });
+        });
+    </script>
+}
